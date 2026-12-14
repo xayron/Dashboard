@@ -34,6 +34,7 @@ fi
 
 exec "$CHROME_BIN" \
   --noerrdialogs \
+  --no-first-run \
   --disable-infobars \
   --kiosk \
   --check-for-update-interval=31536000 \
@@ -44,6 +45,11 @@ exec "$CHROME_BIN" \
   --disable-suggestions-ui \
   --disable-save-password-bubble \
   --disable-session-crashed-bubble \
+  --disable-background-networking \
+  --disable-sync \
+  --disable-breakpad \
+  --metrics-recording-only \
+  --disable-dev-shm-usage \
   --incognito \
   --window-size=1920,1080 \
   --window-position=0,0 \

@@ -12,9 +12,9 @@ export const MorningMode: React.FC = () => {
   const isLight = colorMode === 'light';
 
   return (
-    <div className="w-full h-full px-6 pt-1 pb-5 xl:pb-6 flex flex-col justify-between overflow-hidden bg-transparent select-none">
+    <div className="w-full h-full px-3 lg:px-6 pt-1 pb-3 lg:pb-5 xl:pb-6 flex flex-col justify-between overflow-hidden bg-transparent select-none">
       {/* Top Bar: Morning Greeting & Key Timings */}
-      <div className={`flex items-center justify-between mb-3 pb-2.5 border-b shrink-0 ${isLight ? 'border-black/[0.08]' : 'border-white/10'}`}>
+      <div className={`flex items-center justify-between mb-2 lg:mb-3 pb-1.5 lg:pb-2.5 border-b shrink-0 ${isLight ? 'border-black/[0.08]' : 'border-white/10'}`}>
         <div className="flex items-center space-x-3">
           <div
             className="p-2 rounded-xl border"

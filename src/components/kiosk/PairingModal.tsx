@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
 import {
   X,
   Smartphone,
@@ -39,6 +38,7 @@ export const PairingModal: React.FC = () => {
         if (!mounted) return;
         setNetworkInfo(data);
         try {
+          const { default: QRCode } = await import('qrcode');
           const qr = await QRCode.toDataURL(data.remoteUrl, {
             width: 256,
             margin: 2,
@@ -69,11 +69,15 @@ export const PairingModal: React.FC = () => {
         };
         if (mounted) {
           setNetworkInfo(fallbackInfo);
-          QRCode.toDataURL(fallbackUrl, { width: 256, margin: 2 }).then(qr => {
+          import('qrcode').then(({ default: QRCode }) =>
+            QRCode.toDataURL(fallbackUrl, { width: 256, margin: 2 })
+          ).then(qr => {
             if (mounted) {
               setQrDataUrl(qr);
               setLoading(false);
             }
+          }).catch(() => {
+            if (mounted) setLoading(false);
           });
         }
       });

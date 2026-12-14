@@ -185,7 +185,16 @@ export class PhotoService {
     const nextPhoto = this.photos[targetIndex];
     if (!nextPhoto || this.preloadedImages.has(nextPhoto.url)) return;
 
+    // Cap decoded image cache to avoid unbounded RAM usage on low-memory devices
+    if (this.preloadedImages.size >= 5) {
+      const oldestKey = this.preloadedImages.keys().next().value;
+      if (oldestKey) {
+        this.preloadedImages.delete(oldestKey);
+      }
+    }
+
     const img = new Image();
+    img.decoding = 'async';
     img.src = nextPhoto.url;
     img.onload = () => {
       if (img.naturalWidth && img.naturalHeight) {

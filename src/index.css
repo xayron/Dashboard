@@ -859,3 +859,74 @@
 .animate-backdrop-in {
   animation: backdrop-fade-in 200ms ease-out forwards;
 }
+
+/* ==========================================================================
+   DPI / Viewport-Adaptive Root Scaling (STBs, high-DPI monitors, 4K displays)
+   ========================================================================== */
+@media (orientation: landscape) and (max-height: 620px) {
+  html {
+    font-size: 13px;
+  }
+}
+
+@media (orientation: landscape) and (min-height: 621px) and (max-height: 820px) {
+  html {
+    font-size: 14.5px;
+  }
+}
+
+@media (min-width: 2400px) and (min-height: 1300px) {
+  html {
+    font-size: 20px;
+  }
+}
+
+/* ==========================================================================
+   Low-Power / Low-End Hardware Optimization Rules
+   Active when [data-low-power="true"] or prefers-reduced-motion is set
+   ========================================================================== */
+[data-low-power="true"] .glass-panel,
+[data-low-power="true"] .glass-panel-subtle,
+[data-low-power="true"] .glass-pill,
+[data-low-power="true"] [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-low-power="true"] .glass-panel,
+[data-low-power="true"] .glass-panel-subtle {
+  background: var(--color-bg-base, #0b1120) !important;
+  opacity: 0.96;
+}
+
+[data-low-power="true"] [class*="blur-["] {
+  filter: none !important;
+}
+
+[data-low-power="true"] .photostack-card,
+[data-low-power="true"] .shadow-2xl,
+[data-low-power="true"] .shadow-xl {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-low-power="true"] .drop-shadow-sm,
+[data-low-power="true"] .drop-shadow-md {
+  filter: none !important;
+}
+
+[data-low-power="true"] .animate-pulse,
+[data-low-power="true"] .animate-pulse-glow,
+[data-low-power="true"] .animate-spin {
+  animation: none !important;
+}
+
+[data-low-power="true"] * {
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-glow,
+  .animate-ticker {
+    animation: none !important;
+  }
+}

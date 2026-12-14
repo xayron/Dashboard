@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef } from 'react';
 import type {
   AQIData,
   CalendarEvent,
@@ -30,104 +30,17 @@ import { remoteSyncService } from '../services/remoteSyncService';
 import type { DashboardStateSnapshot } from '../types/remote';
 
 import { THEMES, type ThemeId, type ThemeDefinition } from '../types/theme';
+import {
+  UI_STYLES,
+  UI_STYLE_ORDER,
+  DEFAULT_F1_WIDGETS,
+  DEFAULT_F1_WIDGET_SIZES,
+  type UIStyleInfo,
+} from '../constants/uiStyles';
 
-export interface UIStyleInfo {
-  id: UIStyle;
-  name: string;
-  tagline: string;
-  description: string;
-}
-
-export const UI_STYLES: UIStyleInfo[] = [
-  {
-    id: 'modern',
-    name: 'Modern Glass',
-    tagline: 'Glassmorphism & Depth',
-    description: 'Translucent frosted glass panels with dynamic ambient glow and smooth blurs.',
-  },
-  {
-    id: 'tui',
-    name: 'Retro Terminal',
-    tagline: 'Phosphor Green Monospace',
-    description: 'NCurses ASCII command center with block graphs and pure terminal aesthetics.',
-  },
-  {
-    id: 'brutalist',
-    name: 'Neo-Brutalist',
-    tagline: 'High-Impact Industrial',
-    description: 'Solid contrast borders, offset hard drop-shadows, and vivid pop stickers.',
-  },
-  {
-    id: 'minimal',
-    name: 'Swiss Minimal',
-    tagline: 'Architectural Typographic',
-    description: 'Ultra-thin hairline dividers, oversized clean numerals, and zero visual clutter.',
-  },
-  {
-    id: 'hud',
-    name: 'Cyber HUD',
-    tagline: 'Tactical Cockpit Avionics',
-    description: 'Sci-fi telemetry cockpit with targeting reticles, corner brackets, and cyan meters.',
-  },
-  {
-    id: 'eink',
-    name: 'Paper & Ink',
-    tagline: 'Warm E-Paper Editorial',
-    description: 'Serif newspaper typography, warm matte paper, and crisp ink borders.',
-  },
-  {
-    id: 'retrowave',
-    name: '80s Synthwave',
-    tagline: 'Outrun Neon Glow',
-    description: 'Deep midnight indigo, hot laser magenta, electric cyan, and sunset gradients.',
-  },
-  {
-    id: 'neumorphic',
-    name: 'Soft Neumorphic',
-    tagline: 'Embossed Tactile Titanium',
-    description: 'Soft sculpted matte surfaces with dual inner/outer shadows and physical buttons.',
-  },
-  {
-    id: 'obsidian',
-    name: 'Stealth Facet',
-    tagline: 'Crystalline Dark Monolith',
-    description: 'Void black surfaces with razor lit facet borders, cryptographic telemetry, and emerald status indicators.',
-  },
-  {
-    id: 'civic',
-    name: 'Public Gazette',
-    tagline: 'Institutional Data Ledger',
-    description: 'High-contrast institutional layout with crisp white scorecards, tricolor accents, and official audit typography.',
-  },
-];
-
-const UI_STYLE_ORDER: UIStyle[] = ['modern', 'tui', 'brutalist', 'minimal', 'hud', 'eink', 'retrowave', 'neumorphic', 'obsidian', 'civic'];
+export { UI_STYLES, type UIStyleInfo };
 
 export type SettingsLayout = 'drawer' | 'modal';
-
-export const DEFAULT_F1_WIDGETS: F1WidgetId[] = [
-  'countdown',
-  'schedule',
-  'standings',
-  'news',
-  'podium',
-  'titleBattle',
-  'pitstop',
-  'qualifying',
-];
-
-export const DEFAULT_F1_WIDGET_SIZES: Record<F1WidgetId, F1WidgetSize> = {
-  countdown: 'normal',
-  podium: 'normal',
-  titleBattle: 'normal',
-  qualifying: 'normal',
-  pitstop: 'normal',
-  upcomingRaces: 'normal',
-  circuitTelemetry: 'normal',
-  news: 'normal',
-  schedule: 'normal',
-  standings: 'normal',
-};
 
 interface DashboardContextType {
   uiStyle: UIStyle;
@@ -178,6 +91,9 @@ interface DashboardContextType {
   showMorningFinanceTicker: boolean;
   setShowMorningFinanceTicker: (show: boolean) => void;
   toggleMorningFinanceTicker: () => void;
+  lowPowerMode: boolean;
+  setLowPowerMode: (val: boolean) => void;
+  toggleLowPowerMode: () => void;
   f1ActiveWidgets: F1WidgetId[];
   setF1ActiveWidgets: (widgets: F1WidgetId[]) => void;
   toggleF1Widget: (id: F1WidgetId) => void;
@@ -388,6 +304,44 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const toggleMorningFinanceTicker = () => {
     setShowMorningFinanceTicker(!showMorningFinanceTicker);
+  };
+
+  // Low-power / hardware-lite mode (auto-detected on constrained SBCs/kiosks or toggled manually)
+  const [lowPowerMode, setLowPowerModeState] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qp = params.get('lowpower') ?? params.get('lite');
+      if (qp === '1' || qp === 'true') return true;
+      if (qp === '0' || qp === 'false') return false;
+
+      const saved = localStorage.getItem('dashboard_low_power_mode');
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+
+      const nav = navigator as Navigator & { deviceMemory?: number };
+      const ua = navigator.userAgent || '';
+      const lowMem = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2;
+      const lowCpu = typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2;
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      // Android WebView omits navigator.deviceMemory on non-HTTPS LAN origins; detect WebView & high-DPI STB viewports
+      const isAndroidWebView =
+        /\bwv\b/i.test(ua) || (/Android/i.test(ua) && /Version\/\d/i.test(ua));
+      const isConstrainedAndroid =
+        /Android/i.test(ua) && window.devicePixelRatio >= 1.5 && window.innerHeight <= 640;
+      return Boolean(lowMem || lowCpu || reducedMotion || isAndroidWebView || isConstrainedAndroid);
+    } catch (e) {}
+    return false;
+  });
+
+  const setLowPowerMode = (val: boolean) => {
+    setLowPowerModeState(val);
+    try {
+      localStorage.setItem('dashboard_low_power_mode', String(val));
+    } catch (e) {}
+  };
+
+  const toggleLowPowerMode = () => {
+    setLowPowerMode(!lowPowerMode);
   };
 
   const [isPairingModalOpen, setIsPairingModalOpen] = useState<boolean>(false);
@@ -658,13 +612,18 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [currentPhoto, setCurrentPhoto] = useState<PhotoItem>(() => photoService.getCurrentPhoto());
   const [photoProgress, setPhotoProgress] = useState<number>(0);
 
-  // Inactivity tracking for 5-minute ambient timeout
+  // Inactivity tracking for 5-minute ambient timeout (throttled to avoid per-pixel mousemove re-renders)
   const [lastUserInteraction, setLastUserInteraction] = useState<number>(Date.now());
+  const lastActivityRef = useRef<number>(Date.now());
 
   // Record user interactions for ambient timeout
   useEffect(() => {
     const handleActivity = () => {
-      setLastUserInteraction(Date.now());
+      const nowMs = Date.now();
+      if (nowMs - lastActivityRef.current > 5000) {
+        lastActivityRef.current = nowMs;
+        setLastUserInteraction(nowMs);
+      }
     };
     window.addEventListener('mousemove', handleActivity, { passive: true });
     window.addEventListener('keydown', handleActivity, { passive: true });
@@ -713,32 +672,22 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
-  // 1-second clock tick
+  // 1-second clock tick (paused while document/display is hidden)
   useEffect(() => {
-    const clockTimer = setInterval(() => {
-      setNow(new Date());
-    }, 1000);
-    return () => clearInterval(clockTimer);
-  }, []);
-
-  // Photo carousel timer: 15 seconds cycle with progress bar updates every 100ms
-  useEffect(() => {
-    const CYCLE_MS = 15000;
-    const INTERVAL_MS = 100;
-    const step = (INTERVAL_MS / CYCLE_MS) * 100;
-
-    const timer = setInterval(() => {
-      setPhotoProgress(prev => {
-        if (prev >= 100) {
-          setCurrentPhoto(photoService.advance());
-          setPhotoIndex(photoService.getCurrentIndex());
-          return 0;
-        }
-        return prev + step;
-      });
-    }, INTERVAL_MS);
-
-    return () => clearInterval(timer);
+    const tick = () => {
+      if (!document.hidden) {
+        setNow(new Date());
+      }
+    };
+    const clockTimer = setInterval(tick, 1000);
+    const onVisChange = () => {
+      if (!document.hidden) setNow(new Date());
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => {
+      clearInterval(clockTimer);
+      document.removeEventListener('visibilitychange', onVisChange);
+    };
   }, []);
 
   // Local timestamp when media state was received/updated for accurate local interpolation
@@ -941,6 +890,32 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     ? 'ambient'
     : (resolvedManualMode || autoCalculatedMode);
 
+  // Photo carousel timer: 15s cycle ticking at 1Hz ONLY while in ambient mode and visible
+  useEffect(() => {
+    if (activeMode !== 'ambient') {
+      setPhotoProgress(0);
+      return;
+    }
+
+    const CYCLE_MS = 15000;
+    const INTERVAL_MS = 1000;
+    const step = (INTERVAL_MS / CYCLE_MS) * 100;
+
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      setPhotoProgress(prev => {
+        if (prev >= 100) {
+          setCurrentPhoto(photoService.advance());
+          setPhotoIndex(photoService.getCurrentIndex());
+          return 0;
+        }
+        return Math.min(100, prev + step);
+      });
+    }, INTERVAL_MS);
+
+    return () => clearInterval(timer);
+  }, [activeMode]);
+
   const nextPhoto = () => {
     setCurrentPhoto(photoService.advance());
     setPhotoIndex(photoService.getCurrentIndex());
@@ -1094,80 +1069,123 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     systemHealth.haStatus,
   ]);
 
+  const contextValue = useMemo<DashboardContextType>(
+    () => ({
+      uiStyle,
+      setUiStyle,
+      toggleUiStyle,
+      colorMode,
+      setColorMode,
+      toggleColorMode,
+      theme,
+      themeDef: THEMES[theme] || THEMES.obsidian,
+      setTheme,
+      activeMode,
+      autoCalculatedMode,
+      manualOverrideMode,
+      setManualOverrideMode,
+      isRaceWeekendSimulated,
+      setIsRaceWeekendSimulated,
+      now,
+      weather,
+      aqi,
+      f1,
+      media,
+      livePosition,
+      mediaControl,
+      finance,
+      photos: photoList,
+      photoIndex,
+      currentPhoto,
+      photoProgress,
+      nextPhoto,
+      prevPhoto,
+      goToPhotoIndex,
+      events,
+      tasks,
+      toggleTask,
+      systemHealth,
+      isSettingsOpen,
+      setIsSettingsOpen,
+      settingsLayout,
+      setSettingsLayout,
+      toggleSettingsLayout,
+      isKioskBarVisible,
+      toggleKioskBar,
+      isKioskMode,
+      setIsKioskMode,
+      toggleKioskMode,
+      showMorningFinanceTicker,
+      setShowMorningFinanceTicker,
+      toggleMorningFinanceTicker,
+      lowPowerMode,
+      setLowPowerMode,
+      toggleLowPowerMode,
+      f1ActiveWidgets,
+      setF1ActiveWidgets,
+      toggleF1Widget,
+      moveF1Widget,
+      reorderF1Widgets,
+      f1WidgetSizes,
+      setF1WidgetSize,
+      setAllF1WidgetSizes,
+      morningActiveWidgets,
+      setMorningActiveWidgets,
+      toggleMorningWidget,
+      moveMorningWidget,
+      reorderMorningWidgets,
+      connectedRemotesCount,
+      isPairingModalOpen,
+      setIsPairingModalOpen,
+      news,
+      newsCategory,
+      setNewsCategory,
+      isNewsOpen,
+      setIsNewsOpen,
+      refreshNews,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      uiStyle,
+      colorMode,
+      theme,
+      activeMode,
+      autoCalculatedMode,
+      manualOverrideMode,
+      isRaceWeekendSimulated,
+      now,
+      weather,
+      aqi,
+      f1,
+      media,
+      livePosition,
+      finance,
+      photoList,
+      photoIndex,
+      currentPhoto,
+      photoProgress,
+      events,
+      tasks,
+      systemHealth,
+      isSettingsOpen,
+      settingsLayout,
+      isKioskBarVisible,
+      isKioskMode,
+      showMorningFinanceTicker,
+      lowPowerMode,
+      f1ActiveWidgets,
+      f1WidgetSizes,
+      morningActiveWidgets,
+      connectedRemotesCount,
+      isPairingModalOpen,
+      news,
+      newsCategory,
+      isNewsOpen,
+    ]
+  );
+
   return (
-    <DashboardContext.Provider
-      value={{
-        uiStyle,
-        setUiStyle,
-        toggleUiStyle,
-        colorMode,
-        setColorMode,
-        toggleColorMode,
-        theme,
-        themeDef: THEMES[theme] || THEMES.obsidian,
-        setTheme,
-        activeMode,
-        autoCalculatedMode,
-        manualOverrideMode,
-        setManualOverrideMode,
-        isRaceWeekendSimulated,
-        setIsRaceWeekendSimulated,
-        now,
-        weather,
-        aqi,
-        f1,
-        media,
-        livePosition,
-        mediaControl,
-        finance,
-        photos: photoList,
-        photoIndex,
-        currentPhoto,
-        photoProgress,
-        nextPhoto,
-        prevPhoto,
-        goToPhotoIndex,
-        events,
-        tasks,
-        toggleTask,
-        systemHealth,
-        isSettingsOpen,
-        setIsSettingsOpen,
-        settingsLayout,
-        setSettingsLayout,
-        toggleSettingsLayout,
-        isKioskBarVisible,
-        toggleKioskBar,
-        isKioskMode,
-        setIsKioskMode,
-        toggleKioskMode,
-        showMorningFinanceTicker,
-        setShowMorningFinanceTicker,
-        toggleMorningFinanceTicker,
-        f1ActiveWidgets,
-        setF1ActiveWidgets,
-        toggleF1Widget,
-        moveF1Widget,
-        reorderF1Widgets,
-        f1WidgetSizes,
-        setF1WidgetSize,
-        setAllF1WidgetSizes,
-        morningActiveWidgets,
-        setMorningActiveWidgets,
-        toggleMorningWidget,
-        moveMorningWidget,
-        reorderMorningWidgets,
-        connectedRemotesCount,
-        isPairingModalOpen,
-        setIsPairingModalOpen,
-        news,
-        newsCategory,
-        setNewsCategory,
-        isNewsOpen,
-        setIsNewsOpen,
-        refreshNews,
-      }}
-    >
+    <DashboardContext.Provider value={contextValue}>
       {children}
     </DashboardContext.Provider>
   );

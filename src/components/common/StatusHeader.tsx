@@ -80,7 +80,7 @@ export const StatusHeader: React.FC = () => {
   const modeInfo = getModeInfo();
 
   return (
-    <header className="w-full flex items-center justify-between px-6 py-2.5 z-40 select-none">
+    <header className="w-full flex items-center justify-between px-3 lg:px-6 py-1.5 lg:py-2.5 z-40 select-none">
       {/* Left: Mode Badge & Auto Indicator */}
       <div className="flex items-center space-x-3">
         <div className={`flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-semibold border backdrop-blur-md ${modeInfo.color}`}>

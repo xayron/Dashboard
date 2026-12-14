@@ -51,10 +51,10 @@ export const CarouselIndicator: React.FC = () => {
   return (
     <nav
       aria-label="Dashboard Page Carousel"
-      className="fixed bottom-3 inset-x-0 mx-auto max-w-fit z-40 select-none animate-in fade-in slide-in-from-bottom-2 duration-300"
+      className="fixed bottom-1.5 lg:bottom-3 inset-x-0 mx-auto max-w-fit z-40 select-none animate-in fade-in slide-in-from-bottom-2 duration-300"
     >
       <div
-        className={`px-3 py-1.5 rounded-full border shadow-lg backdrop-blur-md flex items-center space-x-2 transition-all ${
+        className={`px-2.5 py-1 lg:px-3 lg:py-1.5 rounded-full border shadow-lg backdrop-blur-md flex items-center space-x-2 transition-all ${
           isLight
             ? 'bg-white/80 border-black/10 text-slate-800 shadow-[0_4px_20px_rgba(0,0,0,0.08)]'
             : 'bg-slate-900/80 border-white/15 text-white shadow-[0_4px_20px_rgba(0,0,0,0.5)]'

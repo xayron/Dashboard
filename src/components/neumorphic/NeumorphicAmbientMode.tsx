@@ -56,9 +56,9 @@ export const NeumorphicAmbientMode: React.FC = () => {
       <div className="relative z-20 pointer-events-none">
         <div className={`w-full h-2 rounded-full p-0.5 overflow-hidden transition-all duration-300 ${baseBg} ${concaveShadow}`}>
           <div
-            className="h-full rounded-full transition-all duration-100 ease-linear shadow-xs"
+            className={`w-full h-full origin-left rounded-full shadow-xs ${photoProgress > 0 ? 'transition-transform duration-1000 ease-linear' : ''}`}
             style={{
-              width: `${photoProgress}%`,
+              transform: `scaleX(${photoProgress / 100})`,
               backgroundColor: 'var(--color-accent)',
             }}
           />

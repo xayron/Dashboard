@@ -56,10 +56,10 @@ export const EinkAmbientMode: React.FC = () => {
           isLight ? 'bg-stone-300 border-stone-800' : 'bg-stone-800 border-stone-600'
         }`}>
           <div
-            className={`h-full transition-all duration-100 ease-linear ${
+            className={`w-full h-full origin-left ${photoProgress > 0 ? 'transition-transform duration-1000 ease-linear' : ''} ${
               isLight ? 'bg-stone-800' : 'bg-stone-200'
             }`}
-            style={{ width: `${photoProgress}%` }}
+            style={{ transform: `scaleX(${photoProgress / 100})` }}
           />
         </div>
       </div>

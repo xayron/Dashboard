@@ -65,8 +65,8 @@ export const RetrowaveAmbientMode: React.FC = () => {
           isLight ? 'bg-pink-100 border-pink-300' : 'bg-[#1e0736] border-pink-500/50'
         }`}>
           <div
-            className="h-full rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 shadow-[0_0_12px_#ff007f] transition-all duration-100 ease-linear"
-            style={{ width: `${photoProgress}%` }}
+            className={`w-full h-full origin-left rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400 shadow-[0_0_12px_#ff007f] ${photoProgress > 0 ? 'transition-transform duration-1000 ease-linear' : ''}`}
+            style={{ transform: `scaleX(${photoProgress / 100})` }}
           />
         </div>
       </div>

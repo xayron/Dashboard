@@ -1,92 +1,99 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { DashboardProvider, useDashboard } from './state/DashboardContext';
 
+function lazyNamed<T extends React.ComponentType<any>, M extends Record<string, any>>(
+  loader: () => Promise<M>,
+  exportName: keyof M
+): React.LazyExoticComponent<T> {
+  return React.lazy(() => loader().then((m) => ({ default: m[exportName] as T })));
+}
+
 // 1. Modern Glass Components
-import { StatusHeader } from './components/common/StatusHeader';
-import { AmbientMode } from './components/modes/AmbientMode';
-import { MorningMode } from './components/modes/MorningMode';
-import { EveningMode } from './components/modes/EveningMode';
-import { RaceWeekendMode } from './components/modes/RaceWeekendMode';
-import { FinanceTicker } from './components/common/FinanceTicker';
+const StatusHeader = lazyNamed(() => import('./components/common/StatusHeader'), 'StatusHeader');
+const AmbientMode = lazyNamed(() => import('./components/modes/AmbientMode'), 'AmbientMode');
+const MorningMode = lazyNamed(() => import('./components/modes/MorningMode'), 'MorningMode');
+const EveningMode = lazyNamed(() => import('./components/modes/EveningMode'), 'EveningMode');
+const RaceWeekendMode = lazyNamed(() => import('./components/modes/RaceWeekendMode'), 'RaceWeekendMode');
+const FinanceTicker = lazyNamed(() => import('./components/common/FinanceTicker'), 'FinanceTicker');
 
 // 2. Retro TUI Components
-import { TuiHeader } from './components/tui/TuiHeader';
-import { TuiMorningMode } from './components/tui/TuiMorningMode';
-import { TuiEveningMode } from './components/tui/TuiEveningMode';
-import { TuiRaceWeekendMode } from './components/tui/TuiRaceWeekendMode';
-import { TuiAmbientMode } from './components/tui/TuiAmbientMode';
-import { TuiFinanceTicker } from './components/tui/TuiFinanceTicker';
+const TuiHeader = lazyNamed(() => import('./components/tui/TuiHeader'), 'TuiHeader');
+const TuiMorningMode = lazyNamed(() => import('./components/tui/TuiMorningMode'), 'TuiMorningMode');
+const TuiEveningMode = lazyNamed(() => import('./components/tui/TuiEveningMode'), 'TuiEveningMode');
+const TuiRaceWeekendMode = lazyNamed(() => import('./components/tui/TuiRaceWeekendMode'), 'TuiRaceWeekendMode');
+const TuiAmbientMode = lazyNamed(() => import('./components/tui/TuiAmbientMode'), 'TuiAmbientMode');
+const TuiFinanceTicker = lazyNamed(() => import('./components/tui/TuiFinanceTicker'), 'TuiFinanceTicker');
 
 // 3. Neo-Brutalist Components
-import { BrutalistHeader } from './components/brutalist/BrutalistHeader';
-import { BrutalistMorningMode } from './components/brutalist/BrutalistMorningMode';
-import { BrutalistEveningMode } from './components/brutalist/BrutalistEveningMode';
-import { BrutalistRaceWeekendMode } from './components/brutalist/BrutalistRaceWeekendMode';
-import { BrutalistAmbientMode } from './components/brutalist/BrutalistAmbientMode';
-import { BrutalistFinanceTicker } from './components/brutalist/BrutalistFinanceTicker';
+const BrutalistHeader = lazyNamed(() => import('./components/brutalist/BrutalistHeader'), 'BrutalistHeader');
+const BrutalistMorningMode = lazyNamed(() => import('./components/brutalist/BrutalistMorningMode'), 'BrutalistMorningMode');
+const BrutalistEveningMode = lazyNamed(() => import('./components/brutalist/BrutalistEveningMode'), 'BrutalistEveningMode');
+const BrutalistRaceWeekendMode = lazyNamed(() => import('./components/brutalist/BrutalistRaceWeekendMode'), 'BrutalistRaceWeekendMode');
+const BrutalistAmbientMode = lazyNamed(() => import('./components/brutalist/BrutalistAmbientMode'), 'BrutalistAmbientMode');
+const BrutalistFinanceTicker = lazyNamed(() => import('./components/brutalist/BrutalistFinanceTicker'), 'BrutalistFinanceTicker');
 
 // 4. Swiss Minimal Components
-import { MinimalHeader } from './components/minimal/MinimalHeader';
-import { MinimalMorningMode } from './components/minimal/MinimalMorningMode';
-import { MinimalEveningMode } from './components/minimal/MinimalEveningMode';
-import { MinimalRaceWeekendMode } from './components/minimal/MinimalRaceWeekendMode';
-import { MinimalAmbientMode } from './components/minimal/MinimalAmbientMode';
-import { MinimalFinanceTicker } from './components/minimal/MinimalFinanceTicker';
+const MinimalHeader = lazyNamed(() => import('./components/minimal/MinimalHeader'), 'MinimalHeader');
+const MinimalMorningMode = lazyNamed(() => import('./components/minimal/MinimalMorningMode'), 'MinimalMorningMode');
+const MinimalEveningMode = lazyNamed(() => import('./components/minimal/MinimalEveningMode'), 'MinimalEveningMode');
+const MinimalRaceWeekendMode = lazyNamed(() => import('./components/minimal/MinimalRaceWeekendMode'), 'MinimalRaceWeekendMode');
+const MinimalAmbientMode = lazyNamed(() => import('./components/minimal/MinimalAmbientMode'), 'MinimalAmbientMode');
+const MinimalFinanceTicker = lazyNamed(() => import('./components/minimal/MinimalFinanceTicker'), 'MinimalFinanceTicker');
 
 // 5. Cyber HUD Components
-import { HudHeader } from './components/hud/HudHeader';
-import { HudMorningMode } from './components/hud/HudMorningMode';
-import { HudEveningMode } from './components/hud/HudEveningMode';
-import { HudRaceWeekendMode } from './components/hud/HudRaceWeekendMode';
-import { HudAmbientMode } from './components/hud/HudAmbientMode';
-import { HudFinanceTicker } from './components/hud/HudFinanceTicker';
+const HudHeader = lazyNamed(() => import('./components/hud/HudHeader'), 'HudHeader');
+const HudMorningMode = lazyNamed(() => import('./components/hud/HudMorningMode'), 'HudMorningMode');
+const HudEveningMode = lazyNamed(() => import('./components/hud/HudEveningMode'), 'HudEveningMode');
+const HudRaceWeekendMode = lazyNamed(() => import('./components/hud/HudRaceWeekendMode'), 'HudRaceWeekendMode');
+const HudAmbientMode = lazyNamed(() => import('./components/hud/HudAmbientMode'), 'HudAmbientMode');
+const HudFinanceTicker = lazyNamed(() => import('./components/hud/HudFinanceTicker'), 'HudFinanceTicker');
 
 // 6. Paper & Ink (E-Ink) Components
-import { EinkHeader } from './components/eink/EinkHeader';
-import { EinkMorningMode } from './components/eink/EinkMorningMode';
-import { EinkEveningMode } from './components/eink/EinkEveningMode';
-import { EinkRaceWeekendMode } from './components/eink/EinkRaceWeekendMode';
-import { EinkAmbientMode } from './components/eink/EinkAmbientMode';
-import { EinkFinanceTicker } from './components/eink/EinkFinanceTicker';
+const EinkHeader = lazyNamed(() => import('./components/eink/EinkHeader'), 'EinkHeader');
+const EinkMorningMode = lazyNamed(() => import('./components/eink/EinkMorningMode'), 'EinkMorningMode');
+const EinkEveningMode = lazyNamed(() => import('./components/eink/EinkEveningMode'), 'EinkEveningMode');
+const EinkRaceWeekendMode = lazyNamed(() => import('./components/eink/EinkRaceWeekendMode'), 'EinkRaceWeekendMode');
+const EinkAmbientMode = lazyNamed(() => import('./components/eink/EinkAmbientMode'), 'EinkAmbientMode');
+const EinkFinanceTicker = lazyNamed(() => import('./components/eink/EinkFinanceTicker'), 'EinkFinanceTicker');
 
 // 7. 80s Synthwave Components
-import { RetrowaveHeader } from './components/retrowave/RetrowaveHeader';
-import { RetrowaveMorningMode } from './components/retrowave/RetrowaveMorningMode';
-import { RetrowaveEveningMode } from './components/retrowave/RetrowaveEveningMode';
-import { RetrowaveRaceWeekendMode } from './components/retrowave/RetrowaveRaceWeekendMode';
-import { RetrowaveAmbientMode } from './components/retrowave/RetrowaveAmbientMode';
-import { RetrowaveFinanceTicker } from './components/retrowave/RetrowaveFinanceTicker';
+const RetrowaveHeader = lazyNamed(() => import('./components/retrowave/RetrowaveHeader'), 'RetrowaveHeader');
+const RetrowaveMorningMode = lazyNamed(() => import('./components/retrowave/RetrowaveMorningMode'), 'RetrowaveMorningMode');
+const RetrowaveEveningMode = lazyNamed(() => import('./components/retrowave/RetrowaveEveningMode'), 'RetrowaveEveningMode');
+const RetrowaveRaceWeekendMode = lazyNamed(() => import('./components/retrowave/RetrowaveRaceWeekendMode'), 'RetrowaveRaceWeekendMode');
+const RetrowaveAmbientMode = lazyNamed(() => import('./components/retrowave/RetrowaveAmbientMode'), 'RetrowaveAmbientMode');
+const RetrowaveFinanceTicker = lazyNamed(() => import('./components/retrowave/RetrowaveFinanceTicker'), 'RetrowaveFinanceTicker');
 
 // 8. Soft Neumorphic Components
-import { NeumorphicHeader } from './components/neumorphic/NeumorphicHeader';
-import { NeumorphicMorningMode } from './components/neumorphic/NeumorphicMorningMode';
-import { NeumorphicEveningMode } from './components/neumorphic/NeumorphicEveningMode';
-import { NeumorphicRaceWeekendMode } from './components/neumorphic/NeumorphicRaceWeekendMode';
-import { NeumorphicAmbientMode } from './components/neumorphic/NeumorphicAmbientMode';
-import { NeumorphicFinanceTicker } from './components/neumorphic/NeumorphicFinanceTicker';
+const NeumorphicHeader = lazyNamed(() => import('./components/neumorphic/NeumorphicHeader'), 'NeumorphicHeader');
+const NeumorphicMorningMode = lazyNamed(() => import('./components/neumorphic/NeumorphicMorningMode'), 'NeumorphicMorningMode');
+const NeumorphicEveningMode = lazyNamed(() => import('./components/neumorphic/NeumorphicEveningMode'), 'NeumorphicEveningMode');
+const NeumorphicRaceWeekendMode = lazyNamed(() => import('./components/neumorphic/NeumorphicRaceWeekendMode'), 'NeumorphicRaceWeekendMode');
+const NeumorphicAmbientMode = lazyNamed(() => import('./components/neumorphic/NeumorphicAmbientMode'), 'NeumorphicAmbientMode');
+const NeumorphicFinanceTicker = lazyNamed(() => import('./components/neumorphic/NeumorphicFinanceTicker'), 'NeumorphicFinanceTicker');
 
 // 9. Obsidian Intelligence Components
-import { ObsidianHeader } from './components/obsidian/ObsidianHeader';
-import { ObsidianMorningMode } from './components/obsidian/ObsidianMorningMode';
-import { ObsidianEveningMode } from './components/obsidian/ObsidianEveningMode';
-import { ObsidianRaceWeekendMode } from './components/obsidian/ObsidianRaceWeekendMode';
-import { ObsidianAmbientMode } from './components/obsidian/ObsidianAmbientMode';
-import { ObsidianFinanceTicker } from './components/obsidian/ObsidianFinanceTicker';
+const ObsidianHeader = lazyNamed(() => import('./components/obsidian/ObsidianHeader'), 'ObsidianHeader');
+const ObsidianMorningMode = lazyNamed(() => import('./components/obsidian/ObsidianMorningMode'), 'ObsidianMorningMode');
+const ObsidianEveningMode = lazyNamed(() => import('./components/obsidian/ObsidianEveningMode'), 'ObsidianEveningMode');
+const ObsidianRaceWeekendMode = lazyNamed(() => import('./components/obsidian/ObsidianRaceWeekendMode'), 'ObsidianRaceWeekendMode');
+const ObsidianAmbientMode = lazyNamed(() => import('./components/obsidian/ObsidianAmbientMode'), 'ObsidianAmbientMode');
+const ObsidianFinanceTicker = lazyNamed(() => import('./components/obsidian/ObsidianFinanceTicker'), 'ObsidianFinanceTicker');
 
 // 10. Andhbhakt Civic Transparency Components
-import { CivicHeader } from './components/civic/CivicHeader';
-import { CivicMorningMode } from './components/civic/CivicMorningMode';
-import { CivicEveningMode } from './components/civic/CivicEveningMode';
-import { CivicRaceWeekendMode } from './components/civic/CivicRaceWeekendMode';
-import { CivicAmbientMode } from './components/civic/CivicAmbientMode';
-import { CivicFinanceTicker } from './components/civic/CivicFinanceTicker';
+const CivicHeader = lazyNamed(() => import('./components/civic/CivicHeader'), 'CivicHeader');
+const CivicMorningMode = lazyNamed(() => import('./components/civic/CivicMorningMode'), 'CivicMorningMode');
+const CivicEveningMode = lazyNamed(() => import('./components/civic/CivicEveningMode'), 'CivicEveningMode');
+const CivicRaceWeekendMode = lazyNamed(() => import('./components/civic/CivicRaceWeekendMode'), 'CivicRaceWeekendMode');
+const CivicAmbientMode = lazyNamed(() => import('./components/civic/CivicAmbientMode'), 'CivicAmbientMode');
+const CivicFinanceTicker = lazyNamed(() => import('./components/civic/CivicFinanceTicker'), 'CivicFinanceTicker');
 
 // Global Kiosk Controls & Settings
-import { CarouselIndicator } from './components/kiosk/CarouselIndicator';
-import { SettingsModal } from './components/settings/SettingsModal';
-import { PairingModal } from './components/kiosk/PairingModal';
-import { NewsModal } from './components/news/NewsModal';
-import { NewsMode } from './components/modes/NewsMode';
+const CarouselIndicator = lazyNamed(() => import('./components/kiosk/CarouselIndicator'), 'CarouselIndicator');
+const SettingsModal = lazyNamed(() => import('./components/settings/SettingsModal'), 'SettingsModal');
+const PairingModal = lazyNamed(() => import('./components/kiosk/PairingModal'), 'PairingModal');
+const NewsModal = lazyNamed(() => import('./components/news/NewsModal'), 'NewsModal');
+const NewsMode = lazyNamed(() => import('./components/modes/NewsMode'), 'NewsMode');
 
 class SettingsErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -144,8 +151,12 @@ const DashboardContent: React.FC = () => {
     colorMode,
     media,
     showMorningFinanceTicker,
+    lowPowerMode,
     isKioskMode,
-    toggleKioskMode,
+    isKioskBarVisible,
+    isSettingsOpen,
+    isNewsOpen,
+    isPairingModalOpen,
   } = useDashboard();
   const isLight = colorMode === 'light';
   const isPlaying = media.state === 'playing';
@@ -399,6 +410,7 @@ const DashboardContent: React.FC = () => {
       data-theme={theme}
       data-style={uiStyle}
       data-color-mode={colorMode}
+      data-low-power={lowPowerMode ? 'true' : 'false'}
       style={getBackgroundStyle()}
       className={`relative w-full h-full max-w-full overflow-hidden ${
         isLight ? 'text-slate-900' : 'text-white'
@@ -411,29 +423,53 @@ const DashboardContent: React.FC = () => {
       />
 
       {/* Top Status Header - Hidden in Kiosk Mode */}
-      {!isKioskMode && renderHeader()}
+      {!isKioskMode && (
+        <Suspense fallback={<div className="h-12 shrink-0" />}>
+          {renderHeader()}
+        </Suspense>
+      )}
 
       {/* Main Mode View Container */}
       <main className="relative flex-1 w-full min-h-0 overflow-hidden transition-all duration-500 ease-in-out">
-        {renderActiveMode()}
+        <Suspense fallback={<div className="w-full h-full" />}>
+          {renderActiveMode()}
+        </Suspense>
       </main>
 
       {/* Optional Bottom Financial Strip in Morning Mode (Removed from Race Weekend) */}
-      {renderFinanceTicker()}
+      <Suspense fallback={null}>
+        {renderFinanceTicker()}
+      </Suspense>
 
       {/* Bottom Page Carousel Indicator */}
-      {!isKioskMode && <CarouselIndicator />}
+      {!isKioskMode && isKioskBarVisible && (
+        <Suspense fallback={null}>
+          <CarouselIndicator />
+        </Suspense>
+      )}
 
-      {/* Settings Modal with Error Boundary */}
-      <SettingsErrorBoundary>
-        <SettingsModal />
-      </SettingsErrorBoundary>
+      {/* Settings Modal with Error Boundary (mounted only when open) */}
+      {isSettingsOpen && (
+        <SettingsErrorBoundary>
+          <Suspense fallback={null}>
+            <SettingsModal />
+          </Suspense>
+        </SettingsErrorBoundary>
+      )}
 
-      {/* Top News Headlines Modal */}
-      <NewsModal />
+      {/* Top News Headlines Modal (mounted only when open) */}
+      {isNewsOpen && (
+        <Suspense fallback={null}>
+          <NewsModal />
+        </Suspense>
+      )}
 
-      {/* Phone Remote Pairing Modal */}
-      <PairingModal />
+      {/* Phone Remote Pairing Modal (mounted only when open) */}
+      {isPairingModalOpen && (
+        <Suspense fallback={null}>
+          <PairingModal />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -251,6 +251,20 @@ const financeProxy = {
   },
 };
 
+function staticAssetCachePlugin(): Plugin {
+  return {
+    name: 'static-asset-cache',
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url && req.url.startsWith('/assets/')) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -258,7 +272,34 @@ export default defineConfig({
     localPhotoServerPlugin(),
     remoteHubPlugin(),
     newsServerPlugin(),
+    staticAssetCachePlugin(),
   ],
+  build: {
+    target: ['chrome100', 'es2022'],
+    minify: 'esbuild',
+    cssMinify: 'esbuild',
+    cssCodeSplit: true,
+    sourcemap: false,
+    reportCompressedSize: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/scheduler/')) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/lucide-react/')) {
+            return 'vendor-icons';
+          }
+          if (id.includes('node_modules/home-assistant-js-websocket/')) {
+            return 'vendor-ha';
+          }
+          if (id.includes('node_modules/qrcode/')) {
+            return 'vendor-qr';
+          }
+        },
+      },
+    },
+  },
   server: {
     port: 3000,
     host: '0.0.0.0', // accessible on local network for kiosk display

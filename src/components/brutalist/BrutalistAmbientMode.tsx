@@ -4,26 +4,28 @@ import { Clock } from 'lucide-react';
 import { PhotoStack } from '../ambient/PhotoStack';
 
 export const BrutalistAmbientMode: React.FC = () => {
-  const { currentPhoto, photoProgress, now, weather, colorMode } = useDashboard();
+  const { currentPhoto, photoProgress, now, weather, colorMode, lowPowerMode } = useDashboard();
   const isLight = colorMode === 'light';
 
   const hours = String(now.getHours()).padStart(2, '0');
   const minutes = String(now.getMinutes()).padStart(2, '0');
 
   return (
-    <div className={`relative w-full h-full overflow-hidden flex flex-col justify-between p-8 select-none transition-colors duration-300 ${
+    <div className={`relative w-full h-full overflow-hidden flex flex-col justify-between p-3 lg:p-6 xl:p-8 select-none transition-colors duration-300 ${
       isLight ? 'bg-white text-black' : 'bg-black text-white'
     }`}>
       {/* Background Ambient Backdrop */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div
-          className={`w-full h-full bg-cover bg-center filter blur-[40px] scale-110 ${
-            isLight ? 'opacity-25 brightness-95' : 'opacity-35 brightness-75'
-          }`}
-          style={{ backgroundImage: `url(${currentPhoto.url})` }}
-        />
-        <div className={`absolute inset-0 ${isLight ? 'bg-white/40' : 'bg-black/40'}`} />
-      </div>
+      {!lowPowerMode && (
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <div
+            className={`w-full h-full bg-cover bg-center filter blur-[40px] scale-110 ${
+              isLight ? 'opacity-25 brightness-95' : 'opacity-35 brightness-75'
+            }`}
+            style={{ backgroundImage: `url(${currentPhoto.url})` }}
+          />
+          <div className={`absolute inset-0 ${isLight ? 'bg-white/40' : 'bg-black/40'}`} />
+        </div>
+      )}
 
       {/* Center Stage Neo-Brutalist Photo Stack */}
       <div className="absolute inset-0 z-10 flex items-center justify-center p-1 sm:p-2 md:p-3 pointer-events-auto">
@@ -65,9 +67,9 @@ export const BrutalistAmbientMode: React.FC = () => {
           isLight ? 'bg-neutral-200 border-black' : 'bg-black border-white'
         }`}>
           <div
-            className="h-full transition-all duration-100 ease-linear"
+            className={`w-full h-full origin-left ${photoProgress > 0 ? 'transition-transform duration-1000 ease-linear' : ''}`}
             style={{
-              width: `${photoProgress}%`,
+              transform: `scaleX(${photoProgress / 100})`,
               backgroundColor: 'var(--color-accent)',
             }}
           />

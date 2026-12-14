@@ -36,7 +36,7 @@ import { useRemoteSocket } from './useRemoteSocket';
 import type { DashboardMode, F1WidgetId, UIStyle } from '../types/dashboard';
 import type { ThemeId } from '../types/theme';
 import { THEMES } from '../types/theme';
-import { UI_STYLES } from '../state/DashboardContext';
+import { UI_STYLES } from '../constants/uiStyles';
 
 type TabType = 'control' | 'media' | 'styles' | 'f1_tasks' | 'system';
 

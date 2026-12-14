@@ -51,9 +51,9 @@ export const MinimalAmbientMode: React.FC = () => {
           isLight ? 'bg-black/10' : 'bg-white/20'
         }`}>
           <div
-            className="h-full transition-all duration-100 ease-linear"
+            className={`w-full h-full origin-left ${photoProgress > 0 ? 'transition-transform duration-1000 ease-linear' : ''}`}
             style={{
-              width: `${photoProgress}%`,
+              transform: `scaleX(${photoProgress / 100})`,
               backgroundColor: 'var(--color-accent)',
             }}
           />

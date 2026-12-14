@@ -85,14 +85,14 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({
       <div className={`flex items-baseline font-mono-numbers tracking-tight font-bold drop-shadow-sm ${
         isLight ? 'text-slate-900' : 'text-white'
       }`}>
-        <span className="text-6xl md:text-7xl leading-none font-display">{hours}:{minutes}</span>
+        <span className="text-4xl lg:text-6xl xl:text-7xl leading-none font-display">{hours}:{minutes}</span>
         {showSeconds && (
-          <span className="ml-2 text-2xl font-mono-numbers font-medium" style={{ color: 'var(--color-accent)' }}>
+          <span className="ml-1.5 lg:ml-2 text-lg lg:text-2xl font-mono-numbers font-medium" style={{ color: 'var(--color-accent)' }}>
             {seconds}
           </span>
         )}
         <span
-          className="ml-2 text-xs uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border"
+          className="ml-1.5 lg:ml-2 text-[10px] lg:text-xs uppercase tracking-wider font-semibold px-1.5 py-0.5 rounded border"
           style={{
             color: 'var(--color-accent)',
             backgroundColor: 'var(--theme-accent-soft)',
@@ -103,7 +103,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({
         </span>
       </div>
       {showDate && (
-        <div className={`mt-1 text-base md:text-lg font-medium ${
+        <div className={`mt-1 text-xs lg:text-base xl:text-lg font-medium ${
           isLight ? 'text-slate-600' : 'text-gray-300'
         }`}>
           {dateFormatted}

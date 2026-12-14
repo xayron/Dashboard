@@ -58,9 +58,9 @@ export const CivicAmbientMode: React.FC = () => {
           isLight ? 'bg-slate-200 border-slate-300' : 'bg-slate-800 border-slate-700'
         }`}>
           <div
-            className="h-full rounded-full transition-all duration-100 ease-linear"
+            className={`w-full h-full origin-left rounded-full ${photoProgress > 0 ? 'transition-transform duration-1000 ease-linear' : ''}`}
             style={{
-              width: `${photoProgress}%`,
+              transform: `scaleX(${photoProgress / 100})`,
               backgroundColor: 'var(--color-accent, #f97316)',
             }}
           />

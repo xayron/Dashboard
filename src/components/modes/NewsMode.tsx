@@ -148,7 +148,7 @@ export const NewsMode: React.FC = () => {
   };
 
   return (
-    <div className={`w-full h-full p-6 sm:p-8 flex flex-col justify-between overflow-hidden bg-transparent select-none ${fontClass} ${
+    <div className={`w-full h-full p-3 lg:p-6 xl:p-8 flex flex-col justify-between overflow-hidden bg-transparent select-none ${fontClass} ${
       isLight ? 'text-slate-900' : 'text-white'
     }`}>
       {/* 1. TOP HEADER & CATEGORY FILTER BAR */}
@@ -260,7 +260,7 @@ export const NewsMode: React.FC = () => {
       </div>
 
       {/* 2. MAIN 3-COLUMN VERTICAL STACKS (NO HORIZONTAL SUBDIVISIONS) */}
-      <div className="grid grid-cols-12 gap-4 flex-1 min-h-0">
+      <div className="grid grid-cols-12 gap-2.5 lg:gap-4 flex-1 min-h-0">
         {/* Column 1 (Cols 1-4): Breaking & Lead Wire (Pure Vertical Stack) */}
         <div className="col-span-4 flex flex-col space-y-2 min-h-0 h-full">
           <div className="flex items-center justify-between px-1">

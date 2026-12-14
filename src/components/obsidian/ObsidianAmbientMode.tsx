@@ -64,9 +64,9 @@ export const ObsidianAmbientMode: React.FC = () => {
           isLight ? 'bg-slate-200 border-slate-300' : 'bg-[#08080c] border-white/[0.12]'
         }`}>
           <div
-            className="h-full transition-all duration-100 ease-linear"
+            className={`w-full h-full origin-left ${photoProgress > 0 ? 'transition-transform duration-1000 ease-linear' : ''}`}
             style={{
-              width: `${photoProgress}%`,
+              transform: `scaleX(${photoProgress / 100})`,
               backgroundColor: 'var(--color-accent)',
             }}
           />

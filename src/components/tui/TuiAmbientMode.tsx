@@ -4,7 +4,7 @@ import { TuiBox } from './TuiBox';
 import { PhotoStack } from '../ambient/PhotoStack';
 
 export const TuiAmbientMode: React.FC = () => {
-  const { currentPhoto, photoProgress, media, now, weather, colorMode } = useDashboard();
+  const { currentPhoto, photoProgress, media, now, weather, colorMode, lowPowerMode } = useDashboard();
   const isLight = colorMode === 'light';
   const { orientation, url } = currentPhoto;
 
@@ -27,26 +27,28 @@ export const TuiAmbientMode: React.FC = () => {
     <div className={`relative w-full h-full flex flex-col justify-between overflow-hidden bg-transparent font-mono select-none ${
       isLight ? 'text-slate-800' : 'text-gray-200'
     }`}>
-      {/* 1. BACKGROUND ENGINE */}
-      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-50">
-        {isPortrait ? (
-          <div className="w-full h-full flex">
+      {/* 1. BACKGROUND ENGINE (skipped in low-power mode to save GPU memory) */}
+      {!lowPowerMode && (
+        <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-50">
+          {isPortrait ? (
+            <div className="w-full h-full flex">
+              <div
+                className="w-1/2 h-full bg-cover bg-center filter blur-[40px] brightness-[0.3]"
+                style={{ backgroundImage: `url(${url})` }}
+              />
+              <div
+                className="w-1/2 h-full bg-cover bg-center -scale-x-100 filter blur-[40px] brightness-[0.3]"
+                style={{ backgroundImage: `url(${url})` }}
+              />
+            </div>
+          ) : (
             <div
-              className="w-1/2 h-full bg-cover bg-center filter blur-[40px] brightness-[0.3]"
+              className="w-full h-full bg-cover bg-center filter blur-[35px] brightness-[0.3]"
               style={{ backgroundImage: `url(${url})` }}
             />
-            <div
-              className="w-1/2 h-full bg-cover bg-center -scale-x-100 filter blur-[40px] brightness-[0.3]"
-              style={{ backgroundImage: `url(${url})` }}
-            />
-          </div>
-        ) : (
-          <div
-            className="w-full h-full bg-cover bg-center filter blur-[35px] brightness-[0.3]"
-            style={{ backgroundImage: `url(${url})` }}
-          />
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* 2. PHOTO STACK RENDERING ENGINE */}
       <div className="absolute inset-0 z-10 flex items-center justify-center p-1 sm:p-2 md:p-3 pointer-events-auto">
@@ -54,9 +56,9 @@ export const TuiAmbientMode: React.FC = () => {
       </div>
 
       {/* 3. DYNAMIC ASCII TELEMETRY OVERLAYS */}
-      <div className="relative z-20 w-full h-full flex flex-col justify-between p-6 md:p-8 pointer-events-none">
+      <div className="relative z-20 w-full h-full flex flex-col justify-between p-3 lg:p-6 xl:p-8 pointer-events-none">
         <div className="flex justify-between items-start">
-          <TuiBox title="SYS_CLOCK" badge="IST" className="pointer-events-auto min-w-[220px]">
+          <TuiBox title="SYS_CLOCK" badge="IST" className="pointer-events-auto min-w-[160px] lg:min-w-[220px]">
             <div className={`text-3xl font-extrabold ${isLight ? 'text-slate-900' : 'text-white'}`}>
               {hours}:{minutes}<span className="text-lg ml-1" style={{ color: 'var(--color-accent)' }}>:{seconds}</span>
             </div>

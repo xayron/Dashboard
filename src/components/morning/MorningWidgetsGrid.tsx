@@ -383,6 +383,25 @@ export const MorningWidgetsGrid: React.FC<MorningWidgetsGridProps> = ({
   const gridRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupFeedback, setBackupFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [rowHeight, setRowHeight] = useState<number>(() => {
+    if (typeof window === 'undefined') return 140;
+    return Math.max(82, Math.min(145, Math.floor((window.innerHeight - 160) / 4.5)));
+  });
+
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateHeight = () => {
+      const h = el.clientHeight;
+      if (h > 0) {
+        setRowHeight(Math.max(82, Math.min(145, Math.floor((h - 48) / 4.2))));
+      }
+    };
+    updateHeight();
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const showFeedback = (type: 'success' | 'error', message: string) => {
     setBackupFeedback({ type, message });
@@ -458,7 +477,7 @@ export const MorningWidgetsGrid: React.FC<MorningWidgetsGridProps> = ({
       const gridRect = gridRef.current.getBoundingClientRect();
       const gap = 16;
       const cellW = (gridRect.width - gap * 11) / 12;
-      const cellH = 140;
+      const cellH = rowHeight;
 
       if (movingState) {
         const currentScrollTop = gridRef.current ? gridRef.current.scrollTop : 0;
@@ -547,7 +566,7 @@ export const MorningWidgetsGrid: React.FC<MorningWidgetsGridProps> = ({
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [movingState, resizingState, morningActiveWidgets]);
+  }, [movingState, resizingState, morningActiveWidgets, rowHeight]);
 
   const handleMoveStart = (e: React.MouseEvent, widgetId: MorningWidgetId) => {
     if (e.button !== 0) return;
@@ -2680,14 +2699,14 @@ export const MorningWidgetsGrid: React.FC<MorningWidgetsGridProps> = ({
       {/* Slot-Based 12-Column Grid with 8-Direction Mouse-Drag Resizing & Positioning */}
       <div
         ref={gridRef}
-        className="grid grid-cols-12 gap-4 overflow-y-auto overflow-x-hidden pr-2 flex-1 min-h-0 relative select-none"
-        style={{ gridAutoRows: '140px' }}
+        className="grid grid-cols-12 gap-2.5 lg:gap-4 overflow-y-auto overflow-x-hidden pr-2 flex-1 min-h-0 relative select-none"
+        style={{ gridAutoRows: `${rowHeight}px` }}
       >
         {/* Visual Blueprint Grid Matrix during Move or Resize */}
         {(movingState || resizingState) && (
           <div
-            className="absolute inset-0 pointer-events-none grid grid-cols-12 gap-4 z-0"
-            style={{ gridAutoRows: '140px' }}
+            className="absolute inset-0 pointer-events-none grid grid-cols-12 gap-2.5 lg:gap-4 z-0"
+            style={{ gridAutoRows: `${rowHeight}px` }}
           >
             {Array.from({ length: 48 }).map((_, i) => (
               <div

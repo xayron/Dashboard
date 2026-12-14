@@ -476,6 +476,8 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
   const onSelectIndex = propOnSelectIndex || dashboard.goToPhotoIndex;
   const isLight = propIsLight !== undefined ? propIsLight : dashboard.colorMode === 'light';
   const isKioskMode = dashboard.isKioskMode;
+  const isKioskBarVisible = dashboard.isKioskBarVisible;
+  const lowPowerMode = dashboard.lowPowerMode;
   const uiStyle: UIStyle = propUiStyle || dashboard.uiStyle || 'modern';
   const themeClasses = getThemeClasses(uiStyle, isLight);
 
@@ -486,36 +488,71 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
   const totalPhotos = photos.length;
   const prevIndexRef = useRef<number>(currentIndex);
   const isFirstMountRef = useRef<boolean>(true);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (w > 0 && h > 0) {
+        setStageSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Compute adaptive card dimensions tailored directly to the photo's true original aspect ratio
+  // using the actual measured stage bounds so zoom/DPI variations never shrink the card artificially.
   const computeCardDimensions = (aspectRatio: number) => {
     const r = Math.max(0.5, Math.min(2.5, aspectRatio || 1.6));
     const padW = 22;
     const padH = 50;
 
-    // Expanded maximum allowances to occupy maximum space without overlapping overlays
-    const maxVh = isKioskMode ? 84 : 78;
+    if (stageSize.width > 0 && stageSize.height > 0) {
+      const isCompactScreen = !isKioskMode && stageSize.width < 1100;
+      const heightRatio = isKioskMode ? 0.95 : isCompactScreen && r >= 1.2 ? 0.91 : 0.95;
+      const widthRatio = isKioskMode ? 0.92 : r < 0.95 ? 0.72 : isCompactScreen ? 0.8 : 0.88;
+
+      const availH = Math.floor(stageSize.height * heightRatio);
+      const availW = Math.floor(stageSize.width * widthRatio);
+
+      const maxImgW = Math.max(120, availW - padW);
+      const maxImgH = Math.max(120, availH - padH);
+      const imgW = Math.min(maxImgW, maxImgH * r);
+      const imgH = imgW / r;
+
+      return {
+        width: `${Math.round(imgW + padW)}px`,
+        height: `${Math.round(imgH + padH)}px`,
+      };
+    }
+
+    // Fallback before first layout measurement
+    const maxVh = isKioskMode ? 84 : isKioskBarVisible ? 76 : 80;
     const maxWpx = isKioskMode ? 1480 : 1380;
-    const maxWvw = isKioskMode ? 94 : 90;
+    const maxWvw = isKioskMode ? 94 : 86;
 
     if (r >= 1.35) {
-      // Wide landscape (16:9, 16:10, 3:2, 21:9)
       return {
         width: `min(${maxWpx}px, ${maxWvw}vw, calc((${maxVh}vh - ${padH}px) * ${r} + ${padW}px))`,
         height: `min(${maxVh}vh, calc(((min(${maxWpx}px, ${maxWvw}vw) - ${padW}px) / ${r}) + ${padH}px))`,
       };
     } else if (r >= 0.95) {
-      // Squarish or 4:3 standard
       return {
-        width: `min(1100px, 86vw, calc((${maxVh}vh - ${padH}px) * ${r} + ${padW}px))`,
-        height: `min(${maxVh}vh, calc(((min(1100px, 86vw) - ${padW}px) / ${r}) + ${padH}px))`,
+        width: `min(1100px, ${isKioskMode ? 86 : 80}vw, calc((${maxVh}vh - ${padH}px) * ${r} + ${padW}px))`,
+        height: `min(${maxVh}vh, calc(((min(1100px, ${isKioskMode ? 86 : 80}vw) - ${padW}px) / ${r}) + ${padH}px))`,
       };
     } else {
-      // Portrait / vertical (e.g. 2:3, 3:4, 9:16)
-      const portraitVh = isKioskMode ? 86 : 81;
+      const portraitVh = isKioskMode ? 86 : isKioskBarVisible ? 78 : 82;
       return {
-        width: `min(680px, 78vw, calc((min(${portraitVh}vh, 940px) - ${padH}px) * ${r} + ${padW}px))`,
-        height: `min(${portraitVh}vh, 940px)`,
+        width: `min(760px, 78vw, calc((min(${portraitVh}vh, 960px) - ${padH}px) * ${r} + ${padW}px))`,
+        height: `min(${portraitVh}vh, 960px)`,
       };
     }
   };
@@ -528,7 +565,7 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
   const [stackCards, setStackCards] = useState<StackCardItem[]>(() => {
     if (totalPhotos === 0) return [];
 
-    const depthCount = Math.min(4, totalPhotos);
+    const depthCount = Math.min(lowPowerMode ? 2 : 4, totalPhotos);
     const initial: StackCardItem[] = [];
 
     // Pre-populate resting cards under the top card
@@ -548,17 +585,16 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
     return initial;
   });
 
-  // Preload upcoming photos into browser cache to guarantee instantaneous paint
+  // Preload only the single immediate next photo (avoid excessive memory on low-end devices)
   useEffect(() => {
     if (totalPhotos <= 1) return;
     const nextIdx1 = (currentIndex + 1) % totalPhotos;
-    const nextIdx2 = (currentIndex + 2) % totalPhotos;
-    [photos[nextIdx1], photos[nextIdx2]].forEach((p) => {
-      if (p?.url) {
-        const img = new Image();
-        img.src = p.url;
-      }
-    });
+    const nextPhoto = photos[nextIdx1];
+    if (nextPhoto?.url) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = nextPhoto.url;
+    }
   }, [currentIndex, photos, totalPhotos]);
 
   // Handle when currentIndex changes: drop new photo on top of the stack!
@@ -633,9 +669,9 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
       landAngle: getLandAngle(currentIndex),
     };
 
-    // Keep up to 3 resting cards underneath and place the new falling card on top
+    // Keep up to 3 resting cards underneath (or 1 in low-power mode to save GPU texture memory)
     setStackCards((prev) => {
-      const resting = prev.filter((c) => !c.isExiting).slice(-3);
+      const resting = prev.filter((c) => !c.isExiting).slice(lowPowerMode ? -1 : -3);
       return [...resting, newCard];
     });
 
@@ -734,16 +770,18 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
 
   return (
     <div
-      className={`relative w-full h-full flex flex-col items-center justify-center p-1 sm:p-2 md:p-3 select-none ${className}`}
+      className={`relative w-full h-full flex flex-col items-center justify-center px-1 sm:px-2 ${
+        isKioskMode ? 'pt-10 lg:pt-12 pb-2' : isKioskBarVisible ? 'pt-1 pb-10 lg:pb-11' : 'pt-1 pb-2'
+      } select-none ${className}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* Central Stack Stage Container with Rock-Solid Responsive Dimensions */}
+      {/* Central Stack Stage Container fills all available space above dock/carousel */}
       <div
-        className="relative max-w-full flex items-center justify-center pointer-events-auto"
+        ref={stageRef}
+        className="relative flex-1 min-h-0 w-full flex items-center justify-center pointer-events-auto"
         style={{
-          width: isKioskMode ? 'min(1480px, 95vw)' : 'min(1400px, 92vw)',
-          height: isKioskMode ? '84vh' : '79vh',
+          maxWidth: isKioskMode ? 'min(1560px, 96vw)' : 'min(1480px, 94vw)',
         }}
       >
         {/* Render Stack Cards from Oldest (Bottom) to Newest (Top) */}
@@ -770,7 +808,7 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
                 width: cardDimensions.width,
                 height: cardDimensions.height,
               }}
-              className={`absolute inset-0 m-auto cursor-pointer flex flex-col justify-between overflow-hidden ${themeClasses.card}`}
+              className={`photostack-card absolute inset-0 m-auto cursor-pointer flex flex-col justify-between overflow-hidden ${themeClasses.card}`}
             >
               {/* Image Canvas Container - Exact Original Aspect Ratio Display */}
               <div className={`relative w-full flex-1 min-h-0 overflow-hidden flex items-center justify-center group ${themeClasses.canvas}`}>
@@ -789,6 +827,7 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
                   alt={card.photo.title}
                   style={{ aspectRatio: effectiveRatio }}
                   loading={depthFromTop < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
                   onLoad={(e) => {
                     const img = e.currentTarget;
                     if (img.naturalWidth && img.naturalHeight) {
@@ -888,7 +927,7 @@ export const PhotoStack: React.FC<PhotoStackProps> = ({
 
       {/* Stack Navigation Dock & Controls Below the Stack */}
       {!isKioskMode && (
-        <div className="mt-2.5 sm:mt-3.5 relative z-30 flex items-center space-x-3 pointer-events-auto shrink-0">
+        <div className="mt-1.5 lg:mt-2 relative z-30 flex items-center space-x-3 pointer-events-auto shrink-0">
           {/* Previous Button */}
           <button
             onClick={(e) => {

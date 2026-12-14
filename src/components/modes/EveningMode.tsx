@@ -16,7 +16,7 @@ import { ClockWidget } from '../common/ClockWidget';
 import { WeatherWidget } from '../common/WeatherWidget';
 
 export const EveningMode: React.FC = () => {
-  const { media, livePosition, mediaControl, weather, colorMode } = useDashboard();
+  const { media, livePosition, mediaControl, weather, colorMode, lowPowerMode } = useDashboard();
   const isLight = colorMode === 'light';
   const [imageError, setImageError] = useState(false);
 
@@ -49,19 +49,19 @@ export const EveningMode: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-full p-10 flex flex-col justify-between overflow-hidden bg-transparent select-none">
+    <div className="relative w-full h-full p-4 lg:p-8 xl:p-10 flex flex-col justify-between overflow-hidden bg-transparent select-none">
       {/* 1. DYNAMIC VIBRANT BACKGROUND ALBUM ART EXTRACTION */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        {media.entityPicture && !imageError ? (
+        {!lowPowerMode && media.entityPicture && !imageError ? (
           <div
-            className={`w-full h-full bg-cover bg-center transform scale-125 filter blur-[90px] contrast-125 transition-all duration-1000 ${
+            className={`w-full h-full bg-cover bg-center transform scale-125 filter blur-[90px] contrast-125 transition-opacity duration-700 ${
               isLight ? 'opacity-20 brightness-110' : 'opacity-35 brightness-75'
             }`}
             style={{ backgroundImage: `url(${media.entityPicture})` }}
           />
         ) : (
           <div
-            className={`w-full h-full filter blur-[80px] ${
+            className={`w-full h-full ${lowPowerMode ? '' : 'filter blur-[80px]'} ${
               isLight ? 'opacity-10 bg-slate-200' : 'bg-gradient-to-br from-indigo-950/40 via-purple-950/30 to-black'
             }`}
           />
@@ -113,10 +113,10 @@ export const EveningMode: React.FC = () => {
       </div>
 
       {/* 3. CENTER HERO: NOW-PLAYING AUDIO EXPERIENCE */}
-      <div className="relative z-10 flex-1 my-6 flex items-center justify-center">
-        <div className="w-full max-w-4xl glass-panel p-8 rounded-3xl border shadow-2xl backdrop-blur-2xl flex items-center space-x-10" style={{ borderColor: 'var(--color-panel-border)' }}>
+      <div className="relative z-10 flex-1 my-2 lg:my-6 flex items-center justify-center min-h-0">
+        <div className="w-full max-w-4xl glass-panel p-4 lg:p-8 rounded-2xl lg:rounded-3xl border shadow-2xl backdrop-blur-2xl flex items-center space-x-5 lg:space-x-10" style={{ borderColor: 'var(--color-panel-border)' }}>
           {/* Large Vinyl / Album Cover with shadow */}
-          <div className="relative w-72 h-72 rounded-3xl overflow-hidden shrink-0 shadow-2xl border border-white/20 group bg-gray-900 flex items-center justify-center">
+          <div className="relative w-44 h-44 lg:w-64 lg:h-64 xl:w-72 xl:h-72 rounded-2xl lg:rounded-3xl overflow-hidden shrink-0 shadow-2xl border border-white/20 group bg-gray-900 flex items-center justify-center">
             {media.entityPicture && !imageError ? (
               <img
                 src={media.entityPicture}
@@ -136,7 +136,7 @@ export const EveningMode: React.FC = () => {
           </div>
 
           {/* Right: Metadata, Equalizer, Controls */}
-          <div className="flex-1 flex flex-col justify-between h-72 py-1">
+          <div className="flex-1 flex flex-col justify-between h-44 lg:h-64 xl:h-72 py-1 min-w-0">
             <div>
               {/* Media badge & Equalizer */}
               <div className="flex items-center justify-between mb-2">

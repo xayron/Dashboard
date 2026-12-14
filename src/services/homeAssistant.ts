@@ -1,10 +1,4 @@
-import {
-  createConnection,
-  subscribeEntities,
-  callService as wsCallService,
-  type Connection,
-  type HassEntities,
-} from 'home-assistant-js-websocket';
+import type { Connection, HassEntities } from 'home-assistant-js-websocket';
 import type { HAConnectionConfig, HAStatus, MediaPlayerData, SystemHealth } from '../types/dashboard';
 
 const STORAGE_KEY = 'ha_dashboard_config';
@@ -105,6 +99,7 @@ export class HomeAssistantService {
         expired: false,
       };
 
+      const { createConnection, subscribeEntities } = await import('home-assistant-js-websocket');
       const conn = await createConnection({ auth: auth as any });
       this.connection = conn;
       this.setStatus('connected');
@@ -208,6 +203,7 @@ export class HomeAssistantService {
       if (target?.entity_id && !mergedData.entity_id) {
         mergedData.entity_id = target.entity_id;
       }
+      const { callService: wsCallService } = await import('home-assistant-js-websocket');
       await wsCallService(this.connection, domain, service, mergedData, target);
     } catch (err) {
       console.error(`[HA] callService ${domain}.${service} failed`, err);

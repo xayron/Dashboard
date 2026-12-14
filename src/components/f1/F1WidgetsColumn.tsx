@@ -39,87 +39,9 @@ import {
   getQuickSnapshot,
 } from '../../services/layoutBackupService';
 import type { GridLayoutBackup } from '../../types/dashboard';
+import { F1_AVAILABLE_WIDGETS, type F1WidgetDef } from './f1WidgetsMeta';
 
-export interface F1WidgetDef {
-  id: F1WidgetId;
-  name: string;
-  badge: string;
-  description: string;
-  icon: React.ElementType;
-}
-
-export const F1_AVAILABLE_WIDGETS: F1WidgetDef[] = [
-  {
-    id: 'countdown',
-    name: 'Target Session Countdown',
-    badge: 'LIVE IST',
-    description: 'Upcoming session countdown, IST date/time, and circuit telemetry specs.',
-    icon: Timer,
-  },
-  {
-    id: 'podium',
-    name: 'Previous GP Podium',
-    badge: 'LAST RACE',
-    description: 'Top 3 finishers and DHL fastest lap winner from the previous Grand Prix.',
-    icon: Award,
-  },
-  {
-    id: 'titleBattle',
-    name: 'Championship Title Fight',
-    badge: 'WDC / WCC GAP',
-    description: 'Leader vs Contender points margin, remaining rounds, and constructor lead.',
-    icon: Trophy,
-  },
-  {
-    id: 'qualifying',
-    name: 'Qualifying Shootout',
-    badge: 'POLE POSITION',
-    description: 'Pole position time and front row grid battle from the previous race.',
-    icon: Zap,
-  },
-  {
-    id: 'pitstop',
-    name: 'DHL Fastest Pit Stop',
-    badge: 'CREW RECORD',
-    description: 'Fastest pit stop duration, team, driver, and lap number.',
-    icon: Wrench,
-  },
-  {
-    id: 'upcomingRaces',
-    name: 'Upcoming Grand Prix Calendar',
-    badge: 'CALENDAR',
-    description: 'Next 2-3 races on the official FIA calendar with IST timings.',
-    icon: Flag,
-  },
-  {
-    id: 'circuitTelemetry',
-    name: 'Circuit Technical Telemetry',
-    badge: 'TECH DATA',
-    description: 'Full throttle %, gear changes per lap, speed traps, and pit delta.',
-    icon: Gauge,
-  },
-  {
-    id: 'news',
-    name: 'F1 News & Paddock Wire',
-    badge: 'LIVE WIRE',
-    description: 'Latest breaking F1 headlines, paddock reports, and driver news.',
-    icon: Newspaper,
-  },
-  {
-    id: 'schedule',
-    name: 'Weekend Session Schedule',
-    badge: 'TIMETABLE',
-    description: 'FP1, FP2, FP3, Qualifying, and Race start times in IST with live status.',
-    icon: Calendar,
-  },
-  {
-    id: 'standings',
-    name: 'Championship Standings',
-    badge: 'WDC / WCC',
-    description: 'Driver & constructor championship standings with live points.',
-    icon: Trophy,
-  },
-];
+export { F1_AVAILABLE_WIDGETS, type F1WidgetDef };
 
 export interface F1WidgetLayoutItem {
   col: number;      // 1 to 12
@@ -403,6 +325,25 @@ export const F1WidgetsColumn: React.FC<F1WidgetsColumnProps> = ({
   const gridRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupFeedback, setBackupFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [rowHeight, setRowHeight] = useState<number>(() => {
+    if (typeof window === 'undefined') return 140;
+    return Math.max(82, Math.min(145, Math.floor((window.innerHeight - 160) / 4.5)));
+  });
+
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const updateHeight = () => {
+      const h = el.clientHeight;
+      if (h > 0) {
+        setRowHeight(Math.max(82, Math.min(145, Math.floor((h - 48) / 4.2))));
+      }
+    };
+    updateHeight();
+    const ro = new ResizeObserver(updateHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const showFeedback = (type: 'success' | 'error', message: string) => {
     setBackupFeedback({ type, message });
@@ -478,7 +419,7 @@ export const F1WidgetsColumn: React.FC<F1WidgetsColumnProps> = ({
       const gridRect = gridRef.current.getBoundingClientRect();
       const gap = 12;
       const cellW = (gridRect.width - gap * 11) / 12;
-      const cellH = 140;
+      const cellH = rowHeight;
 
       if (movingState) {
         const currentScrollTop = gridRef.current ? gridRef.current.scrollTop : 0;
@@ -567,7 +508,7 @@ export const F1WidgetsColumn: React.FC<F1WidgetsColumnProps> = ({
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [movingState, resizingState, f1ActiveWidgets]);
+  }, [movingState, resizingState, f1ActiveWidgets, rowHeight]);
 
   const handleMoveStart = (e: React.MouseEvent, widgetId: F1WidgetId) => {
     if (e.button !== 0) return;
@@ -2898,14 +2839,14 @@ export const F1WidgetsColumn: React.FC<F1WidgetsColumnProps> = ({
       {/* Slot-Based 12-Column Grid with 8-Direction Mouse-Drag Resizing & Positioning */}
       <div
         ref={gridRef}
-        className="grid grid-cols-12 gap-3 overflow-y-auto overflow-x-hidden pr-2 flex-1 min-h-0 relative select-none"
-        style={{ gridAutoRows: '140px' }}
+        className="grid grid-cols-12 gap-2.5 lg:gap-3 overflow-y-auto overflow-x-hidden pr-2 flex-1 min-h-0 relative select-none"
+        style={{ gridAutoRows: `${rowHeight}px` }}
       >
         {/* Visual Blueprint Grid Matrix during Move or Resize */}
         {(movingState || resizingState) && (
           <div
-            className="absolute inset-0 pointer-events-none grid grid-cols-12 gap-3 z-0"
-            style={{ gridAutoRows: '140px' }}
+            className="absolute inset-0 pointer-events-none grid grid-cols-12 gap-2.5 lg:gap-3 z-0"
+            style={{ gridAutoRows: `${rowHeight}px` }}
           >
             {Array.from({ length: 48 }).map((_, i) => (
               <div

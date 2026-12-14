@@ -40,7 +40,7 @@ import { haService, getSavedHAConfig, saveHAConfig } from '../../services/homeAs
 import { getSavedCoords, saveCoords, type WeatherCoords } from '../../services/weatherService';
 import { photoService } from '../../services/photoService';
 import { THEMES, type ThemeId } from '../../types/theme';
-import { F1_AVAILABLE_WIDGETS } from '../f1/F1WidgetsColumn';
+import { F1_AVAILABLE_WIDGETS } from '../f1/f1WidgetsMeta';
 import type { DashboardMode, F1WidgetId, F1WidgetSize } from '../../types/dashboard';
 import {
   downloadLayoutBackup,
@@ -75,6 +75,8 @@ export const SettingsModal: React.FC = () => {
     setAllF1WidgetSizes,
     showMorningFinanceTicker,
     toggleMorningFinanceTicker,
+    lowPowerMode,
+    toggleLowPowerMode,
     activeMode,
     autoCalculatedMode,
     manualOverrideMode,
@@ -2818,6 +2820,70 @@ export const SettingsModal: React.FC = () => {
                                   }`}
                                 >
                                   {showMorningFinanceTicker ? 'Enabled' : 'Disabled'}
+                                </button>
+                              </div>
+                            </div>
+
+                            <div
+                              className={`p-4 border ${radiusMd} ${
+                                isTui
+                                  ? isLight
+                                    ? 'border-[var(--color-accent,#059669)]/40 bg-white'
+                                    : 'border-[var(--color-accent,#10b981)]/40 bg-black/60'
+                                  : isHud
+                                  ? isLight
+                                    ? 'border-[var(--color-accent,#0891b2)]/40 bg-white'
+                                    : 'border-[var(--color-accent,#06b6d4)]/40 bg-black/60'
+                                  : isBrutalist
+                                  ? isLight
+                                    ? 'border-2 border-black bg-white shadow-[2px_2px_0px_#000]'
+                                    : 'border-2 border-white bg-black shadow-[2px_2px_0px_#fff]'
+                                  : isLight
+                                  ? 'bg-white border-slate-200 shadow-xs'
+                                  : 'bg-white/5 border-white/10'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <h4 className={`text-sm mb-0.5 ${typo.cardTitle}`}>
+                                    Low-Power Hardware Mode
+                                  </h4>
+                                  <p className={typo.subtitle}>
+                                    Disables heavy backdrop blurs, large blur shadows, and continuous decorative animations for smooth performance on Raspberry Pi or low-spec boards.
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={toggleLowPowerMode}
+                                  className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wider font-bold transition-all cursor-pointer ${radiusSm} ${
+                                    lowPowerMode
+                                      ? isTui
+                                        ? isLight
+                                          ? 'bg-[var(--color-accent,#059669)] text-white'
+                                          : 'bg-[var(--color-accent,#10b981)] text-black'
+                                        : isHud
+                                        ? isLight
+                                          ? 'bg-[var(--color-accent,#0891b2)] text-white'
+                                          : 'bg-[var(--color-accent,#06b6d4)] text-black'
+                                        : isBrutalist
+                                        ? 'bg-amber-400 text-black border-2 border-black shadow-[2px_2px_0px_#000]'
+                                        : 'bg-emerald-600 text-white shadow-sm'
+                                      : isTui
+                                      ? isLight
+                                        ? 'border border-[var(--color-accent,#059669)]/40 text-slate-600 bg-white'
+                                        : 'border border-[var(--color-accent,#10b981)]/40 text-[var(--color-accent,#10b981)]/60'
+                                      : isHud
+                                      ? isLight
+                                        ? 'border border-[var(--color-accent,#0891b2)]/40 text-slate-600 bg-white'
+                                        : 'border border-[var(--color-accent,#06b6d4)]/40 text-[var(--color-accent,#06b6d4)]/60'
+                                      : isBrutalist
+                                      ? 'bg-neutral-200 text-neutral-600 border-2 border-black'
+                                      : isLight
+                                      ? 'bg-slate-200 text-slate-600'
+                                      : 'bg-white/10 text-slate-400'
+                                  }`}
+                                >
+                                  {lowPowerMode ? 'Enabled' : 'Disabled'}
                                 </button>
                               </div>
                             </div>
